@@ -194,7 +194,6 @@ function fallbackAdvice(weather, gender) {
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-
 // Build the HTML table template generator
 function buildHtmlEmailBody(body) {
     const m = body.morning || {};
@@ -431,11 +430,7 @@ async function getAdvice( { zip, date, gender, email, visitorId } ) {
     }
 
     if (visitorId) {
-        const allowedReport = await checkVisitorRateLimit(
-            `REPORT#${visitorId}`,
-            VISITOR_REPORT_LIMIT_PER_MIN,
-            60
-        );
+        const allowedReport = await checkVisitorRateLimit( `REPORT#${visitorId}`, VISITOR_REPORT_LIMIT_PER_MIN, 60 );
         if (!allowedReport) {
             log('visitor_rate_limited', { type: 'report', visitorId });
             return {
@@ -675,11 +670,14 @@ app.get('/', async (req, res) => {
 });
 
 async function requestEmailConsent(cleanEmail) {
-    await ses.send(
-        new VerifyEmailIdentityCommand({
-            EmailAddress: cleanEmail,
-        })
-    );
+    const addresses = new Set([SENDER_EMAIL, cleanEmail]);
+    for (const addr of addresses) {
+        await ses.send(
+            new VerifyEmailIdentityCommand({
+                EmailAddress: addr,
+            })
+        );
+    }
 }
 // ---- URL to /health, /advice, / ----------------------------------------------------
 

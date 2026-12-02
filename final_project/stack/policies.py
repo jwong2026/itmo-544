@@ -31,7 +31,7 @@ def weather_policy(region: str, account_id: str, db_password_param: str) -> dict
     }
 
 def advisor_policy(region: str, account_id: str, gemini_param_name: str, table_name: str = "LookupsCounter") -> dict:
-    """ Read the private Gemini API key, send SES mail, and update daily metrics on DynamoDB. """
+    """ Read the private Gemini API key, verify & send SES mail, and update daily metrics on DynamoDB. """
     return {
         "Version": "2012-10-17",
         "Statement": [
@@ -47,7 +47,6 @@ def advisor_policy(region: str, account_id: str, gemini_param_name: str, table_n
                     "dynamodb:PutItem",
                     "dynamodb:UpdateItem"
                 ],
-                # Restricted specifically to your LookupsCounter cluster resource ARN blueprint
                 "Resource": [
                     f"arn:aws:dynamodb:{region}:{account_id}:table/{table_name}",
                     f"arn:aws:dynamodb:{region}:{account_id}:table/{table_name}/*"
@@ -56,9 +55,15 @@ def advisor_policy(region: str, account_id: str, gemini_param_name: str, table_n
             {
                 "Effect": "Allow",
                 "Action": [
-                    "ses:SendEmail",
-                    "ses:SendRawEmail",
                     "ses:VerifyEmailIdentity"
+                ],
+                "Resource": "*"
+            },
+            {
+                "Effect": "Allow",
+                "Action": [
+                    "ses:SendEmail",
+                    "ses:SendRawEmail"
                 ],
                 "Resource": f"arn:aws:ses:{region}:{account_id}:identity/*"
             }

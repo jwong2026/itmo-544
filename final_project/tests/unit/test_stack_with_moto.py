@@ -58,7 +58,7 @@ def test_each_role_can_read_only_its_own_secret(stack_env):
 
     weather, advisor = _policy(aws, settings.weather), _policy(aws, settings.advisor)
     assert len(weather["Statement"]) == 1
-    assert len(advisor["Statement"]) == 3
+    assert len(advisor["Statement"]) == 4
     for policy, own in ((weather, db_arn), (advisor, gemini_arn)):
         statement = policy["Statement"][0]
         assert statement["Effect"] == "Allow"
